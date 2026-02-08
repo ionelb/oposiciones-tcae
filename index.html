@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oposiciones TCAE - Test Oficiales</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00b4d8;
+            --secondary: #0077b6;
+            --accent: #90e0ef;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --text: #2d3748;
+            --text-light: #718096;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            animation: fadeInDown 0.8s ease;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            animation: fadeIn 1s ease 0.4s both;
+        }
+
+        .menu-card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 2px solid transparent;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            border-color: var(--primary);
+        }
+
+        .menu-card i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .menu-card h3 {
+            color: var(--secondary);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .menu-card p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .test-container {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            animation: slideUp 0.5s ease;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .question-number {
+            background: var(--primary);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .timer {
+            background: #fee;
+            color: var(--error);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            animation: pulse 2s infinite;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: var(--primary);
+            background: #f0f9ff;
+            transform: translateX(5px);
+        }
+
+        .option-letter {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: 2px solid #cbd5e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--text-light);
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: #e0f2fe;
+        }
+
+        .option.selected .option-letter {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .option.correct {
+            border-color: var(--success);
+            background: #d4edda;
+        }
+
+        .option.correct .option-letter {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .option.incorrect {
+            border-color: var(--error);
+            background: #f8d7da;
+            animation: shake 0.5s ease;
+        }
+
+        .option.incorrect .option-letter {
+            background: var(--error);
+            color: white;
+            border-color: var(--error);
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .explanation {
+            margin-top: 25px;
+            padding: 20px;
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            border-radius: 12px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        .explanation h4 {
+            color: #92400e;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0,180,216,0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,180,216,0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--text);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .results {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+
+        .score-circle svg {
+            transform: rotate(-90deg);
+            width: 100%;
+            height: 100%;
+        }
+
+        .score-circle-bg {
+            fill: none;
+            stroke: #e2e8f0;
+            stroke-width: 10;
+        }
+
+        .score-circle-progress {
+            fill: none;
+            stroke: url(#gradient);
+            stroke-width: 10;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease;
+        }
+
+        .score-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .stat-box h4 {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-box .number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .mistakes-review {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .mistake-item {
+            background: #fff5f5;
+            border: 1px solid #feb2b2;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .mistake-item h4 {
+            color: var(--error);
+            margin-bottom: 10px;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--accent);
+            color: var(--secondary);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .test-container {
+                padding: 20px;
+                margin: 10px;
+                border-radius: 20px;
+            }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+            animation: confetti-fall 3s linear forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+    <defs>
+        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#00b4d8;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#0077b6;stop-opacity:1" />
+        </linearGradient>
+    </defs>
+</svg>
+
+<div class="container">
+    <header id="mainHeader">
+        <h1>🏥 Oposiciones TCAE</h1>
+        <p>Test oficiales de exámenes reales - SESCAM, SAS, Canarias, etc.</p>
+    </header>
+
+    <!-- Menú Principal -->
+    <div id="mainMenu" class="menu-grid">
+        <div class="menu-card" onclick="startTest('all')">
+            <i>📝</i>
+            <h3>Test Completo</h3>
+            <p>50 preguntas aleatorias de todos los temas</p>
+        </div>
+        
+        <div class="menu-card" onclick="showCategories()">
+            <i>📚</i>
+            <h3>Por Temas</h3>
+            <p>Anatomía, Farmacología, Procedimientos...</p>
+        </div>
+        
+        <div class="menu-card" onclick="startTest('errors')">
+            <i>❌</i>
+            <h3>Repetir Errores</h3>
+            <p id="errorCount">Practica con tus fallos (0)</p>
+        </div>
+        
+        <div class="menu-card" onclick="showStats()">
+            <i>📊</i>
+            <h3>Estadísticas</h3>
+            <p>Revisa tu progreso y evolución</p>
+        </div>
+    </div>
+
+    <!-- Selector de Categorías -->
+    <div id="categoryMenu" class="hidden">
+        <div class="test-container">
+            <h2 style="margin-bottom: 20px; color: var(--secondary);">Selecciona el bloque temático:</h2>
+            <div class="filter-buttons">
+                <button class="filter-btn" onclick="startTest('anatomia')">Anatomía y Fisiología</button>
+                <button class="filter-btn" onclick="startTest('enfermeria')">Enfermería Básica</button>
+                <button class="filter-btn" onclick="startTest('farmacologia')">Farmacología</button>
+                <button class="filter-btn" onclick="startTest('procedimientos')">Sondas y Drenajes</button>
+                <button class="filter-btn" onclick="startTest('asepsia')">Asepsia y Esterilización</button>
+                <button class="filter-btn" onclick="startTest('emergencias')">Emergencias</button>
+            </div>
+            <button class="btn btn-secondary" onclick="showMenu()" style="margin-top: 20px;">← Volver al menú</button>
+        </div>
+    </div>
+
+    <!-- Área de Test -->
+    <div id="testArea" class="hidden">
+        <div class="test-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+            </div>
+            
+            <div class="question-header">
+                <span class="question-number" id="questionNumber">Pregunta 1/50</span>
+                <span class="timer" id="timer">⏱️ 00:00</span>
+            </div>
+            
+            <div class="category-badge" id="categoryBadge">Categoría</div>
+            
+            <div class="question-text" id="questionText">
+                Cargando pregunta...
+            </div>
+            
+            <div class="options" id="optionsContainer">
+                <!-- Opciones generadas dinámicamente -->
+            </div>
+            
+            <div class="explanation" id="explanation">
+                <h4>📖 Explicación</h4>
+                <p id="explanationText"></p>
+            </div>
+            
+            <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>
+                Siguiente pregunta →
+            </button>
+        </div>
+    </div>
+
+    <!-- Resultados -->
+    <div id="resultsArea" class="hidden">
+        <div class="test-container results">
+            <h2 style="color: var(--secondary); margin-bottom: 10px;">¡Test Completado!</h2>
+            <p style="color: var(--text-light); margin-bottom: 30px;">Aquí están tus resultados</p>
+            
+            <div class="score-circle">
+                <svg>
+                    <circle class="score-circle-bg" cx="100" cy="100" r="90"></circle>
+                    <circle class="score-circle-progress" id="scoreCircle" cx="100" cy="100" r="90" 
+                            stroke-dasharray="565.48" stroke-dashoffset="565.48"></circle>
+                </svg>
+                <div class="score-text" id="scoreText">0%</div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <h4>Correctas</h4>
+                    <div class="number" id="correctCount" style="color: var(--success);">0</div>
+                </div>
+                <div class="stat-box">
+                    <h4>Incorrectas</h4>
+                    <div class="number" id="incorrectCount" style="color: var(--error);">0</div>
+                </div>
+                <div class="stat-box">
+                    <h4>Tiempo</h4>
+                    <div class="number" id="timeTotal">00:00</div>
+                </div>
+            </div>
+            
+            <div class="mistakes-review" id="mistakesReview">
+                <h3 style="margin-bottom: 20px; color: var(--secondary);">Revisión de errores:</h3>
+                <div id="mistakesList"></div>
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 30px; flex-wrap: wrap;">
+                <button class="btn" onclick="showMenu()" style="flex: 1;">← Volver al menú</button>
+                <button class="btn" onclick="retryErrors()" id="retryBtn" style="flex: 1; display: none;">
+                    Repetir errores
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div id="statsArea" class="hidden">
+        <div class="test-container">
+            <h2 style="color: var(--secondary); margin-bottom: 30px;">📊 Tus Estadísticas</h2>
+            <div id="statsContent">
+                <p style="text-align: center; color: var(--text-light); padding: 40px;">
+                    Aún no has realizado ningún test. ¡Empieza a practicar!
+                </p>
+            </div>
+            <button class="btn btn-secondary" onclick="showMenu()" style="margin-top: 20px;">← Volver</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // BASE DE DATOS DE PREGUNTAS - EXÁMENES OFICIALES TCAE
+    const questionDB = [
+        // ANATOMÍA Y FISIOLOGÍA (30 preguntas)
+        {
+            id: 1,
+            category: "anatomia",
+            question: "¿Cuál es la función principal del sistema circulatorio?",
+            options: [
+                "Transportar oxígeno y nutrientes a las células",
+                "Producir hormonas",
+                "Regular la temperatura corporal únicamente",
+                "Producir glóbulos rojos"
+            ],
+            correct: 0,
+            explanation: "El sistema circulatorio transporta oxígeno, nutrientes, hormonas y elimina residuos como el CO2."
+        },
+        {
+            id: 2,
+            category: "anatomia",
+            question: "¿Cuántos huesos tiene el cuerpo humano adulto?",
+            options: [
+                "106 huesos",
+                "206 huesos",
+                "306 huesos",
+                "180 huesos"
+            ],
+            correct: 1,
+            explanation: "El esqueleto humano adulto está compuesto por 206 huesos."
+        },
+        {
+            id: 3,
+            category: "anatomia",
+            question: "El conducto que conecta la vesícula biliar con el duodeno para llevar la bilis se llama:",
+            options: [
+                "Conducto cístico",
+                "Conducto colédoco",
+                "Conducto pancreático",
+                "Conducto duodenal"
+            ],
+            correct: 1,
+            explanation: "El colédoco comunica la vesícula biliar con el duodeno. El cístico conecta la vesícula al colédoco."
+        },
+        {
+            id: 4,
+            category: "anatomia",
+            question: "¿Dónde se encuentra la médula ósea roja en el adulto?",
+            options: [
+                "Epífisis de los huesos largos",
+                "Huesos planos y epífisis de huesos largos",
+                "Diáfisis de los huesos largos",
+                "Huesos cortos únicamente"
+            ],
+            correct: 1,
+            explanation: "En el adulto, la médula ósea roja (hematopoyética) se encuentra en huesos planos (cráneo, esternón, costillas, vértebras) y epífisis de huesos largos."
+        },
+        {
+            id: 5,
+            category: "anatomia",
+            question: "Indique lo FALSO respecto a la columna vertebral:",
+            options: [
+                "Está dividida en región cervical, dorsal, lumbar y sacra",
+                "Está formada por 43 huesos denominados vértebras",
+                "Las vértebras están separadas por discos intervertebrales",
+                "Las vértebras son huesos de tipo corto"
+            ],
+            correct: 1,
+            explanation: "La columna vertebral está formada por 33 vértebras (7 cervicales, 12 dorsales, 5 lumbares, 5 sacras y 4 coccígeas), no 43."
+        },
+        {
+            id: 6,
+            category: "anatomia",
+            question: "¿Cuál de estos músculos se encuentra en la cabeza?",
+            options: [
+                "Esplenios",
+                "Maseteros",
+                "Escalenos",
+                "Serratos"
+            ],
+            correct: 1,
+            explanation: "El masetero es el músculo más fuerte del cuerpo humano y se encuentra en la mandíbula. Los esplenios, escalenos y serratos están en el cuello y tórax."
+        },
+        {
+            id: 7,
+            category: "anatomia",
+            question: "¿Cómo se denomina a la parte media de un hueso largo?",
+            options: [
+                "Metáfisis",
+                "Epífisis",
+                "Diáfisis",
+                "Periostio"
+            ],
+            correct: 2,
+            explanation: "La diáfisis es la parte media o cilíndrica del hueso largo. Las epífisis son los extremos y la metáfisis la zona entre ambas."
+        },
+        {
+            id: 8,
+            category: "anatomia",
+            question: "Clavícula y escápula forman lo que denominamos:",
+            options: [
+                "Cintura pelviana",
+                "Cintura escapular",
+                "Tarso",
+                "Carpo"
+            ],
+            correct: 1,
+            explanation: "La cintura escapular (o cintura del miembro superior) está formada por la clavícula y la escápula (omóplato)."
+        },
+        {
+            id: 9,
+            category: "anatomia",
+            question: "¿Dónde encontraríamos tejido cartilaginoso?",
+            options: [
+                "Nariz y oreja",
+                "Laringe",
+                "Discos intervertebrales",
+                "Todas son correctas"
+            ],
+            correct: 3,
+            explanation: "El cartílago se encuentra en nariz, oreja, laringe, discos intervertebrales, extremos de costillas y superficies articulares."
+        },
+        {
+            id: 10,
+            category: "anatomia",
+            question: "En la tráquea es FALSO que:",
+            options: [
+                "Se encuentra en el tórax y se divide en dos bronquios",
+                "El bronquio derecho es menos grueso que el izquierdo",
+                "El epitelio traqueal produce moco protector",
+                "El bronquio izquierdo es más largo que el derecho"
+            ],
+            correct: 1,
+            explanation: "El bronquio derecho es más corto, grueso y vertical que el izquierdo, por eso los cuerpos extraños suelen ir al pulmón derecho."
+        },
+        {
+            id: 11,
+            category: "anatomia",
+            question: "¿Cuál es el músculo que cruza la pierna?",
+            options: [
+                "Serrato mayor",
+                "Deltoides",
+                "Bíceps",
+                "Sartorio"
+            ],
+            correct: 3,
+            explanation: "El sartorio es el músculo más largo del cuerpo, cruza el muslo oblicuamente desde la espina ilíaca anterior superior hasta la tibia."
+        },
+        {
+            id: 12,
+            category: "anatomia",
+            question: "La columna vertebral la forman:",
+            options: [
+                "8 vértebras cervicales",
+                "5 vértebras lumbares",
+                "10 vértebras dorsales",
+                "3 vértebras sacro-coccígeas"
+            ],
+            correct: 1,
+            explanation: "La columna tiene 7 vértebras cervicales, 12 dorsales (torácicas), 5 lumbares, 5 sacras (fusionadas) y 4 coccígeas (fusionadas)."
+        },
+        {
+            id: 13,
+            category: "anatomia",
+            question: "¿Qué es el miometrio?",
+            options: [
+                "La capa interna de la vagina",
+                "La capa muscular del útero",
+                "La capa muscular de la vagina",
+                "La capa interna del útero"
+            ],
+            correct: 1,
+            explanation: "El miometrio es la capa muscular gruesa del útero. El endometrio es la capa interna (mucosa) y el perimetrio la externa (serosa)."
+        },
+        {
+            id: 14,
+            category: "anatomia",
+            question: "En la neurona encontramos:",
+            options: [
+                "Un cuerpo neuronal",
+                "El axón y las dendritas",
+                "Una vaina de mielina",
+                "Todas son correctas"
+            ],
+            correct: 3,
+            explanation: "La neurona está formada por el cuerpo celular (soma), las dendritas (reciben señales) y el axón (transmite la señal), muchas veces envuelto en vaina de mielina."
+        },
+        {
+            id: 15,
+            category: "anatomia",
+            question: "Indique cuáles son las capas del corazón, de fuera a dentro:",
+            options: [
+                "Pericardio, miocardio, endocardio",
+                "Miocardio, pericardio, endocardio",
+                "Endocardio, miocardio, pericardio",
+                "Epicardio, miocardio, endocardio"
+            ],
+            correct: 0,
+            explanation: "De fuera a dentro: pericardio (membrana serosa), miocardio (músculo cardíaco) y endocardio (endotelio interno)."
+        },
+        {
+            id: 16,
+            category: "anatomia",
+            question: "¿Cuáles son las arterias que irrigan el corazón?",
+            options: [
+                "Arterias cardiacas",
+                "Arterias coronarias",
+                "Arterias carótidas",
+                "Arterias pulmonares"
+            ],
+            correct: 1,
+            explanation: "Las arterias coronarias (izquierda y derecha) nacen de la aorta y son las que irrigan el músculo cardíaco."
+        },
+        {
+            id: 17,
+            category: "anatomia",
+            question: "Un músculo estriado y voluntario es:",
+            options: [
+                "Músculo esquelético",
+                "Músculo liso",
+                "Músculo cardíaco",
+                "Músculo visceral"
+            ],
+            correct: 0,
+            explanation: "El músculo esquelético es estriado y voluntario. El cardíaco es estriado pero involuntario. El liso es liso e involuntario."
+        },
+        {
+            id: 18,
+            category: "anatomia",
+            question: "¿Qué recubre el epimisio?",
+            options: [
+                "La fibra muscular",
+                "El hueso",
+                "La articulación",
+                "El músculo entero"
+            ],
+            correct: 3,
+            explanation: "El epimisio es la capa de tejido conjuntivo que recubre todo el músculo. El perimisio rodea los fascículos y el endomisio las fibras."
+        },
+        {
+            id: 19,
+            category: "anatomia",
+            question: "Indique lo correcto respecto a las trompas de Falopio:",
+            options: [
+                "Parten del útero y llegan a los ovarios",
+                "Es el lugar donde se produce la fecundación",
+                "Tienen como misión conducir el óvulo hasta el útero",
+                "Todas son correctas"
+            ],
+            correct: 3,
+            explanation: "Las trompas de Falopio conducen el óvulo desde el ovario al útero y es donde normalmente se produce la fecundación."
+        },
+        {
+            id: 20,
+            category: "anatomia",
+            question: "Encontraremos músculo liso en:",
+            options: [
+                "El árbol bronquial",
+                "Las vías urinarias",
+                "El tubo digestivo",
+                "Todas son correctas"
+            ],
+            correct: 3,
+            explanation: "El músculo liso se encuentra en vísceras, vasos sanguíneos, vías respiratorias, digestivas y urinarias. Es involuntario."
+        },
+        {
+            id: 21,
+            category: "anatomia",
+            question: "Indique lo correcto sobre el tejido conjuntivo:",
+            options: [
+                "Está compuesto por células, fibras y sustancia fundamental",
+                "Una variante es el tejido adiposo",
+                "Los tendones y ligamentos son tejido conjuntivo",
+                "Todas son correctas"
+            ],
+            correct: 3,
+            explanation: "El tejido conjuntivo incluye: conjuntivo propiamente dicho, adiposo, cartilaginoso, óseo, sanguíneo y linfático."
+        },
+        {
+            id: 22,
+            category: "anatomia",
+            question: "¿Qué es la eupnea?",
+            options: [
+                "Respiración interrumpida durante varios segundos",
+                "Sensación subjetiva de falta de aire",
+                "Incapacidad para respirar en decúbito",
+                "Respiración normal, sin esfuerzo, regular y sin ruidos"
+            ],
+            correct: 3,
+            explanation: "Eupnea es la respiración normal. Disnea es dificultad respiratoria, ortopnea dificultad en decúbito y apnea la ausencia de respiración."
+        },
+        {
+            id: 23,
+            category: "anatomia",
+            question: "¿Cómo se llaman las pupilas desiguales?",
+            options: [
+                "Midriasis",
+                "Miosis",
+                "Anisocoria",
+                "Isocoria"
+            ],
+            correct: 2,
+            explanation: "La anisocoria es la desigualdad del tamaño de las pupilas. Midriasis es dilatación y miosis es constricción pupilar."
+        },
+        {
+            id: 24,
+            category: "anatomia",
+            question: "¿A qué tipo de patrón respiratorio corresponde una respiración rápida, profunda y con esfuerzo?",
+            options: [
+                "Respiración de Biot",
+                "Respiración de Cheyne-Stokes",
+                "Respiración de Kussmaul",
+                "Respiración apneústica"
+            ],
+            correct: 2,
+            explanation: "La respiración de Kussmaul es profunda, rápida y ruidosa, típica de la acidosis metabólica (coma diabético)."
+        },
+        {
+            id: 25,
+            category: "anatomia",
+            question: "¿Cómo se denominan los sonidos que se observan en la medición de la presión arterial?",
+            options: [
+                "Ruidos de Korotkoff",
+                "Ruidos sibilantes",
+                "Ruidos acordes",
+                "Ruidos de Laennec"
+            ],
+            correct: 0,
+            explanation: "Los ruidos de Korotkoff son los sonidos que se escuchan al tomar la tensión arterial con el esfigmomanómetro y fonendoscopio."
+        },
+        {
+            id: 26,
+            category: "anatomia",
+            question: "¿Cuáles son los valores normales de frecuencia cardíaca en un niño de 2 años?",
+            options: [
+                "60-100 latidos/minuto",
+                "70-110 latidos/minuto",
+                "90-140 latidos/minuto",
+                "100-160 latidos/minuto"
+            ],
+            correct: 2,
+            explanation: "La frecuencia cardíaca disminuye con la edad: lactante 120-140, niño pequeño 90-140, escolar 80-110, adulto 60-100."
+        },
+        {
+            id: 27,
+            category: "anatomia",
+            question: "¿Qué controla el hipotálamo anterior?",
+            options: [
+                "La producción de calor corporal",
+                "La pérdida de calor corporal",
+                "La hiperventilación",
+                "La hipoventilación"
+            ],
+            correct: 1,
+            explanation: "El hipotálamo anterior (preóptico) contiene los centros termolíticos que promueven la pérdida de calor (vasodilatación, sudoración)."
+        },
+        {
+            id: 28,
+            category: "anatomia",
+            question: "¿Cómo se hace el cálculo del balance hídrico?",
+            options: [
+                "Sumando los ingresos y egresos",
+                "Restando a los ingresos los egresos",
+                "Multiplicando ingresos por egresos",
+                "Dividiendo ingresos entre egresos"
+            ],
+            correct: 1,
+            explanation: "Balance hídrico = Ingresos (líquidos ingeridos + suero) - Egresos (orina + sudor + deposiciones + vómitos)."
+        },
+        {
+            id: 29,
+            category: "anatomia",
+            question: "Indique cuáles son vías aéreas respiratorias:",
+            options: [
+                "Faringe y laringe",
+                "Tráquea",
+                "Fosas nasales",
+                "Todas son correctas"
+            ],
+            correct: 3,
+            explanation: "Las vías aéreas superiores incluyen fosas nasales, boca, faringe y laringe. Las inferiores: tráquea, bronquios y pulmones."
+        },
+        {
+            id: 30,
+            category: "anatomia",
+            question: "¿Dónde se produce la mayoría de la digestión de nutrientes?",
+            options: [
+                "En el estómago",
+                "En el intestino delgado",
+                "En el intestino grueso",
+                "En el esófago"
+            ],
+            correct: 1,
+            explanation: "El intestino delgado (duodeno, yeyuno e íleon) es donde ocurre la mayor absorción de nutrientes gracias a las vellosidades intestinales."
+        },
+
+        // ENFERMERÍA BÁSICA Y PROCEDIMIENTOS (25 preguntas)
+        {
+            id: 31,
+            category: "enfermeria",
+            question: "¿Qué es la asepsia?",
+            options: [
+                "Eliminación de microorganismos patógenos",
+                "Conjunto de normas para evitar la contaminación microbiana",
+                "Limpieza de superficies únicamente",
+                "Esterilización de instrumental"
+            ],
+            correct: 1,
+            explanation: "La asepsia son las medidas para evitar la entrada de gérmenes en tejidos o cuerpos estériles. Incluye técnicas y normas de higiene."
+        },
+        {
+            id: 32,
+            category: "enfermeria",
+            question: "¿Cuál es la frecuencia respiratoria normal en un adulto?",
+            options: [
+                "8-12 respiraciones/minuto",
+                "12-20 respiraciones/minuto",
+                "20-30 respiraciones/minuto",
+                "30-40 respiraciones/minuto"
+            ],
+            correct: 1,
+            explanation: "La frecuencia respiratoria normal en adultos es de 12-20 respiraciones por minuto. Menos de 10 es bradipnea y más de 20 taquipnea."
+        },
+        {
+            id: 33,
+            category: "enfermeria",
+            question: "¿Qué es el decúbito?",
+            options: [
+                "Posición del paciente en la cama",
+                "Úlcera por presión en pacientes inmovilizados",
+                "Tipo de vendaje",
+                "Movimiento de rotación"
+            ],
+            correct: 1,
+            explanation: "El decúbito o úlcera por presión es una lesión de la piel y tejidos subyacentes por inmovilidad prolongada sobre prominencias óseas."
+        },
+        {
+            id: 34,
+            category: "enfermeria",
+            question: "Señale la normotensión en un adulto:",
+            options: [
+                "130 mmHg sistólica / 70 mmHg diastólica",
+                "130 mmHg diastólica / 70 mmHg sistólica",
+                "120 mmHg diastólica / 60 mmHg sistólica",
+                "160 mmHg sistólica / 60 mmHg diastólica"
+            ],
+            correct: 0,
+            explanation: "La tensión arterial normal es alrededor de 120/80 mmHg. La primera cifra es la sistólica (corazón contraído) y la segunda la diastólica (relajado)."
+        },
+        {
+            id: 35,
+            category: "enfermeria",
+            question: "¿Qué es el consentimiento informado?",
+            options: [
+                "Una autorización verbal para operar",
+                "Documento donde el paciente acepta tras recibir información",
+                "La firma del médico en la historia clínica",
+                "Un seguro médico obligatorio"
+            ],
+            correct: 1,
+            explanation: "Es el documento donde el paciente, tras recibir información adecuada, acepta o rechaza un tratamiento o procedimiento de forma libre y voluntaria."
+        },
+        {
+            id: 36,
+            category: "enfermeria",
+            question: "¿Qué es la polifarmacia en ancianos?",
+            options: [
+                "Toma de múltiples medicamentos simultáneamente",
+                "Fabricación de medicamentos caseros",
+                "Almacenamiento de medicamentos",
+                "Venta de medicamentos sin receta"
+            ],
+            correct: 0,
+            explanation: "Polifarmacia es el uso concurrente de múltiples medicamentos (generalmente 5 o más), común y potencialmente peligroso en ancianos."
+        },
+        {
+            id: 37,
+            category: "enfermeria",
+            question: "La nutrición parenteral está indicada en:",
+            options: [
+                "Carcinoma gástrico",
+                "Uveítis",
+                "Bronquiolitis",
+                "Fractura de cadera"
+            ],
+            correct: 0,
+            explanation: "La nutrición parenteral (por vena) se indica cuando el tubo digestivo no puede ser usado, como en obstrucción intestinal, carcinoma gástrico o síndrome de intestino corto."
+        },
+        {
+            id: 38,
+            category: "enfermeria",
+            question: "¿Cómo se denomina la frecuencia respiratoria anormalmente rápida en adulto?",
+            options: [
+                "Disnea",
+                "Ortopnea",
+                "Taquipnea",
+                "Apnea"
+            ],
+            correct: 2,
+            explanation: "Taquipnea es la frecuencia respiratoria superior a 20 rpm en adultos. Disnea es dificultad para respirar, ortopnea dificultad en decúbito y apnea ausencia de respiración."
+        },
+        {
+            id: 39,
+            category: "enfermeria",
+            question: "¿Qué factores de riesgo intraparto hacen prever una reanimación neonatal?",
+            options: [
+                "Talla baja materna",
+                "Diabetes gestacional",
+                "Gestaciones múltiples",
+                "Líquido amniótico teñido de meconio"
+            ],
+            correct: 3,
+            explanation: "El meconio en el líquido amniótico indica estrés fetal y puede causar síndrome de aspiración meconial, requiriendo reanimación inmediata."
+        },
+        {
+            id: 40,
+            category: "enfermeria",
+            question: "La selección de personal estatutario fijo se efectuará por el SAS a través del sistema de:",
+            options: [
+                "Concurso-oposición",
+                "Oposición libre",
+                "Concurso de méritos",
+                "Libre designación"
+            ],
+            correct: 0,
+            explanation: "El sistema de concurso-oposición valora méritos (concurso) y superación de pruebas selectivas (oposición)."
+        },
+
+        // FARMACOLOGÍA (20 preguntas)
+        {
+            id: 41,
+            category: "farmacologia",
+            question: "¿Qué vía de administración es la más rápida para efectos sistémicos?",
+            options: [
+                "Vía oral",
+                "Vía subcutánea",
+                "Vía intravenosa",
+                "Vía intramuscular"
+            ],
+            correct: 2,
+            explanation: "La vía intravenosa es la más rápida ya que el fármaco llega directamente a la circulación sanguínea sin barreras de absorción."
+        },
+        {
+            id: 42,
+            category: "farmacologia",
+            question: "¿Qué significa 'principio activo' en un medicamento?",
+            options: [
+                "El excipiente que lleva el fármaco",
+                "La sustancia responsable del efecto farmacológico",
+                "El colorante del comprimido",
+                "El envase del medicamento"
+            ],
+            correct: 1,
+            explanation: "El principio activo es la sustancia química que produce el efecto terapéutico. Los excipientes son sustancias inertes que ayudan a la formulación."
+        },
+        {
+            id: 43,
+            category: "farmacologia",
+            question: "¿Qué son los antiinflamatorios no esteroideos (AINEs)?",
+            options: [
+                "Corticoides",
+                "Analgésicos como ibuprofeno o paracetamol",
+                "Antibióticos de amplio espectro",
+                "Antihistamínicos"
+            ],
+            correct: 1,
+            explanation: "Los AINEs como ibuprofeno, diclofenaco o naproxeno reducen la inflamación sin ser corticoides (antiinflamatorios esteroideos)."
+        },
+        {
+            id: 44,
+            category: "farmacologia",
+            question: "Forma de administración de medicamentos directa y permite la entrada al torrente sanguíneo:",
+            options: [
+                "Vía oral",
+                "Vía tópica",
+                "Vía intramuscular",
+                "Vía intravenosa"
+            ],
+            correct: 3,
+            explanation: "La vía intravenosa permite la entrada directa al torrente sanguíneo, siendo la de mayor biodisponibilidad y efecto inmediato."
+        },
+        {
+            id: 45,
+            category: "farmacologia",
+            question: "Insulinas, glucagón y vacunas son medicamentos:",
+            options: [
+                "Termolábiles",
+                "Fotosensibles",
+                "Reconstituibles",
+                "Estables"
+            ],
+            correct: 0,
+            explanation: "Son termolábiles (se degradan con el calor) y requieren cadena de frío entre 2-8°C. La luz también puede degradar algunos fármacos (fotosensibles)."
+        },
+        {
+            id: 46,
+            category: "farmacologia",
+            question: "Nombre del fármaco que recoge la acción del producto químico:",
+            options: [
+                "Nombre genérico",
+                "Nombre químico",
+                "Marca registrada",
+                "Nombre comercial"
+            ],
+            correct: 0,
+            explanation: "El nombre genérico (o denominación común internacional) identifica el principio activo independientemente del laboratorio que lo comercializa."
+        },
+        {
+            id: 47,
+            category: "farmacologia",
+            question: "Efecto primario por un fármaco (razón por la que se prescribe):",
+            options: [
+                "Efecto terapéutico",
+                "Toxicidad",
+                "Efecto idiosincrásico",
+                "Efecto secundario"
+            ],
+            correct: 0,
+            explanation: "El efecto terapéutico es el deseado y buscado. Los efectos secundarios son indeseables, la toxicidad es dañina y la idiosincrasia es una reacción extraña en ciertos individuos."
+        },
+        {
+            id: 48,
+            category: "farmacologia",
+            question: "Cuando una persona es incapaz de metabolizar una dosis antes de recibir la siguiente, se denomina:",
+            options: [
+                "Efecto idiosincrásico",
+                "Efecto acumulativo",
+                "Efecto secundario",
+                "Efecto rebote"
+            ],
+            correct: 1,
+            explanation: "El efecto acumulativo ocurre cuando la eliminación es más lenta que la administración, aumentando la concentración plasmática y riesgo de toxicidad."
+        },
+        {
+            id: 49,
+            category: "farmacologia",
+            question: "¿Cómo se llama la concentración mantenida de un medicamento en el plasma durante dosis programadas?",
+            options: [
+                "Pico de nivel plasmático",
+                "Vida media",
+                "Meseta o steady state",
+                "Biodisponibilidad"
+            ],
+            correct: 2,
+            explanation: "El estado de meseta (steady state) se alcanza cuando la velocidad de administración iguala a la de eliminación, manteniendo concentración estable."
+        },
+        {
+            id: 50,
+            category: "farmacologia",
+            question: "La mayor parte de los metabolitos producidos por un fármaco son eliminados del organismo a través de:",
+            options: [
+                "Respiración",
+                "Orina",
+                "Sudor",
+                "Heces"
+            ],
+            correct: 1,
+            explanation: "Los riñones son el principal órgano de eliminación de fármacos y metabolitos (filtración glomerular, secreción tubular y reabsorción)."
+        },
+        {
+            id: 51,
+            category: "farmacologia",
+            question: "Los anestésicos generales se eliminan por vía:",
+            options: [
+                "Renal",
+                "Digestiva",
+                "Respiratoria",
+                "Cutánea"
+            ],
+            correct: 2,
+            explanation: "Los anestésicos inhalatorios (halotano, isoflurano, sevoflurano) se eliminan principalmente por los pulmones sin metabolizar."
+        },
+        {
+            id: 52,
+            category: "farmacologia",
+            question: "¿Dónde ocurren la mayoría de las transformaciones biológicas?",
+            options: [
+                "Hígado",
+                "Páncreas",
+                "Riñón",
+                "Bazo"
+            ],
+            correct: 0,
+            explanation: "El hígado es el principal órgano de metabolismo de fármacos (reacciones de fase I y II) mediante el sistema citocromo P450."
+        },
+        {
+            id: 53,
+            category: "farmacologia",
+            question: "Inclinación a la hora de administrar una inyección intramuscular:",
+            options: [
+                "30º",
+                "45º",
+                "90º",
+                "15º"
+            ],
+            correct: 2,
+            explanation: "La inyección intramuscular se administra con ángulo de 90º para llegar al músculo. Subcutánea 45º e intradérmica 15º."
+        },
+        {
+            id: 54,
+            category: "farmacologia",
+            question: "Se administrará medicación por vía intravenosa cuando se desea:",
+            options: [
+                "Tratar con brevedad procesos de alta gravedad",
+                "Administrar grandes dosis de un fármaco",
+                "Evitar el efecto de primer paso hepático",
+                "Todas son correctas"
+            ],
+            correct: 3,
+            explanation: "La vía IV permite efecto inmediato, administrar grandes volúmenes, evitar absorción gastrointestinal y el efecto de primer paso hepático."
+        },
+        {
+            id: 55,
+            category: "farmacologia",
+            question: "Se pueden administrar medicamentos por vía oral en forma de:",
+            options: [
+                "Cápsulas",
+                "Tabletas",
+                "Jarabes",
+                "Todas son correctas"
+            ],
+            correct: 3,
+            explanation: "Las formas orales sólidas incluyen comprimidos, cápsulas, grageas, y líquidas: jarabes, suspensiones, emulsiones, soluciones."
+        },
+        {
+            id: 56,
+            category: "farmacologia",
+            question: "Llamamos al proceso por el cual el fármaco es convertido en una forma menos activa:",
+            options: [
+                "Absorción",
+                "Distribución",
+                "Biotransformación",
+                "Excreción"
+            ],
+            correct: 2,
+            explanation: "La biotransformación (metabolismo) convierte el fármaco en metabolitos, generalmente más polares e inactivos para facilitar su eliminación."
+        },
+        {
+            id: 57,
+            category: "farmacologia",
+            question: "¿Cómo llamamos al tiempo que pasa desde que se administra el medicamento hasta que el organismo comienza su respuesta?",
+            options: [
+                "Vida media",
+                "Comienzo de la acción",
+                "Pico del nivel plasmático",
+                "Duración del efecto"
+            ],
+            correct: 1,
+            explanation: "El comienzo o inicio de la acción es el tiempo hasta que aparece el primer efecto clínico. Depende de la vía de administración y la biodisponibilidad."
+        },
+        {
+            id: 58,
+            category: "farmacologia",
+            question: "Factor que afecta a la absorción de un fármaco:",
+            options: [
+                "Forma de administración",
+                "Algunas combinaciones de medicamentos",
+                "Estado del tracto gastrointestinal",
+                "Todas son correctas"
+            ],
+            correct: 3,
+            explanation: "La absorción depende de la vía de administración, interacciones fármaco-fármaco, pH gástrico, motilidad intestinal, alimentos, etc."
+        },
+        {
+            id: 59,
+            category: "farmacologia",
+            question: "Se aconseja para la extracción de sangre el método:",
+            options: [
+                "Simple",
+                "Intermitente",
+                "Directo",
+                "Vacío"
+            ],
+            correct: 0,
+            explanation: "El método simple (punción directa) es el más utilizado para extracciones de sangre de rutina con jeringa y aguja o sistemas de vacío."
+        },
+        {
+            id: 60,
+            category: "farmacologia",
+            question: "Forma de presentación que se administra por vía tópica o local:",
+            options: [
+                "Ampollas",
+                "Óvulos vaginales",
+                "Tabletas",
+                "Jarabes"
+            ],
+            correct: 1,
+            explanation: "Los óvulos vaginales (supositorios) son formas tópicas para administración local en cavidad vaginal. Las pomadas, cremas y colirios también son tópicos."
+        },
+
+        // EMERGENCIAS (15 preguntas)
+        {
+            id: 61,
+            category: "emergencias",
+            question: "¿Cuál es la secuencia correcta de RCP básica?",
+            options: [
+                "Respiración, compresiones, desfibrilación",
+                "Compresiones, apertura vía aérea, respiración",
+                "Desfibrilación, compresiones, respiración",
+                "Llamar, esperar, observar"
+            ],
+            correct: 1,
+            explanation: "La secuencia actual es C-A-B: Compresiones torácicas (30), Apertura de vía aérea, Respiración (2). Antes era A-B-C pero se priorizan las compresiones."
+        },
+        {
+            id: 62,
+            category: "emergencias",
+            question: "En una hemorragia arterial, ¿qué característica tiene la sangre?",
+            options: [
+                "Color oscuro y flujo continuo",
+                "Color rojo brillante y salida a chorros",
+                "Color rojo oscuro y flujo lento",
+                "No hay sangre visible"
+            ],
+            correct: 1,
+            explanation: "La sangre arterial es roja brillante (oxigenada) y sale a chorros rítmicos con los latidos del corazón. La venosa es oscura y fluye continuamente."
+        },
+        {
+            id: 63,
+            category: "emergencias",
+            question: "¿Qué hacer ante una quemadura eléctrica?",
+            options: [
+                "Aplicar agua inmediatamente",
+                "Desconectar la corriente antes de tocar al paciente",
+                "Frotar la zona con hielo",
+                "Aplicar pomada grasa"
+            ],
+            correct: 1,
+            explanation: "Primero se debe cortar la corriente para evitar que el socorrista también sea electrocutado. Nunca tocar al paciente si está en contacto con la electricidad."
+        },
+        {
+            id: 64,
+            category: "emergencias",
+            question: "¿Cuál no es una causa desencadenante de la asfixia?",
+            options: [
+                "Transporte inadecuado de O2 por los hematíes",
+                "Disminución de la cantidad de O2 en el aire inspirado",
+                "Disminución de la cantidad de O2 en el aire espirado",
+                "Obstrucción de las vías respiratorias altas"
+            ],
+            correct: 2,
+            explanation: "El aire espirado siempre tiene menos O2 que el inspirado (intercambio gasoso). La asfixia se produce por falta de O2 en inspiración o transporte."
+        },
+        {
+            id: 65,
+            category: "emergencias",
+            question: "En el protocolo de RCP, la relación compresiones:ventilaciones en adultos es:",
+            options: [
+                "15:2",
+                "30:2",
+                "5:1",
+                "15:1"
+            ],
+            correct: 1,
+            explanation: "La relación es 30 compresiones por cada 2 ventilaciones en adultos. En niños y lactantes con dos reanimadores es 15:2."
+        },
+        {
+            id: 66,
+            category: "emergencias",
+            question: "¿Qué posición se debe colocar a un paciente con shock?",
+            options: [
+                "Decúbito supino con piernas elevadas",
+                "Posición de Trendelenburg",
+                "Posición de semi-Fowler",
+                "Posición lateral de seguridad"
+            ],
+            correct: 0,
+            explanation: "En shock se coloca al paciente en decúbito supino con las piernas elevadas 20-30 cm (posición anti-shock) para favorecer el retorno venoso."
+        },
+        {
+            id: 67,
+            category: "emergencias",
+            question: "¿Cuál es el primer paso ante un paciente inconsciente pero que respira?",
+            options: [
+                "Realizar masaje cardíaco",
+                "Colocar en posición lateral de seguridad",
+                "Administrar oxígeno",
+                "Dar agua con azúcar"
+            ],
+            correct: 1,
+            explanation: "Si respira espontáneamente pero está inconsciente, se coloca en posición lateral de seguridad (PLS) para evitar broncoaspiración."
+        },
+        {
+            id: 68,
+            category: "emergencias",
+            question: "En una fractura abierta, lo primero es:",
+            options: [
+                "Reducir la fractura inmediatamente",
+                "Cobrir la herida con compresa estéril",
+                "Movilizar la extremidad",
+                "Aplicar calor local"
+            ],
+            correct: 1,
+            explanation: "En fractura abierta (compuesta) se debe cubrir la herida con apósito estéril, no reducir, inmovilizar y elevar la extremidad."
+        },
+        {
+            id: 69,
+            category: "emergencias",
+            question: "¿Qué significa el acrónimo PAS en primeros auxilios?",
+            options: [
+                "Proteger, Avisar, Socorrer",
+                "Presión, Aspiración, Succión",
+                "Pulso, Auscultación, Signos vitales",
+                "Parada, Análisis, Socorro"
+            ],
+            correct: 0,
+            explanation: "PAS: Proteger (asegurar la zona), Avisar (llamar a emergencias 112), Socorrer (actuar según conocimientos)."
+        },
+        {
+            id: 70,
+            category: "emergencias",
+            question: "El desfibrilador debe usarse cuando:",
+            options: [
+                "El paciente tiene taquicardia",
+                "Hay parada cardiorrespiratoria con fibrilación ventricular",
+                "El paciente está inconsciente pero respira",
+                "Hay fractura de fémur"
+            ],
+            correct: 1,
+            explanation: "El desfibrilador se indica en parada cardíaca por fibrilación ventricular o taquicardia ventricular sin pulso, no en asistolia."
+        },
+        {
+            id: 71,
+            category: "emergencias",
+            question: "¿Cuál es la profundidad correcta de las compresiones torácicas en RCP de adulto?",
+            options: [
+                "2-3 cm",
+                "4-5 cm",
+                "5-6 cm",
+                "7-8 cm"
+            ],
+            correct: 2,
+            explanation: "Las compresiones deben ser de 5-6 cm de profundidad en adultos, a ritmo de 100-120 por minuto, permitiendo el retorno elástico del tórax."
+        },
+        {
+            id: 72,
+            category: "emergencias",
+            question: "En una intoxicación por vía oral, NO se debe:",
+            options: [
+                "Llamar al 112",
+                "Inducir el vómito si está consciente",
+                "Administrar líquidos para diluir",
+                "Dar algo de comer para absorber el tóxico"
+            ],
+            correct: 3,
+            explanation: "Nunca administrar alimentos ni líquidos por vía oral en intoxicaciones (excepto agua en pequeñas cantidades si está consciente), ni inducir vómito en convulsiones o ingestas de ácidos/álcali."
+        },
+        {
+            id: 73,
+            category: "emergencias",
+            question: "¿Qué es la hipoglucemia?",
+            options: [
+                "Aumento de azúcar en sangre",
+                "Disminución de azúcar en sangre",
+                "Presión arterial baja",
+                "Frecuencia cardíaca lenta"
+            ],
+            correct: 1,
+            explanation: "Hipoglucemia es glucosa en sangre menor de 70 mg/dL. Se trata con administración de glucosa oral si está consciente o glucagón/IV si está inconsciente."
+        },
+        {
+            id: 74,
+            category: "emergencias",
+            question: "¿Qué tipo de vendaje se aplica en esguinces?",
+            options: [
+                "Vendaje circular",
+                "Vendaje en ocho",
+                "Vendaje en espiga",
+                "Vendaje compresivo con cabestrillo"
+            ],
+            correct: 3,
+            explanation: "En esguinces se aplica RICE: Rest (reposo), Ice (hielo), Compression (compresión con vendaje elástico), Elevation (elevación)."
+        },
+        {
+            id: 75,
+            category: "emergencias",
+            question: "¿Cuál es la vía de elección en parada cardíaca para administrar fármacos?",
+            options: [
+                "Vía oral",
+                "Vía subcutánea",
+                "Vía intravenosa o intraósea",
+                "Vía intramuscular"
+            ],
+            correct: 2,
+            explanation: "En parada cardíaca se usa vía intravenosa periférica o central, o intraósea (tibia o húmero) si no hay acceso IV en 2 intentos o 90 segundos."
+        },
+
+        // ASEPSIA Y ESTERILIZACIÓN (20 preguntas)
+        {
+            id: 76,
+            category: "asepsia",
+            question: "Es un compuesto bifenólico con acción bactericida que ataca a las proteínas de las membranas celulares:",
+            options: [
+                "Povidona yodada",
+                "Hipoclorito sódico",
+                "Clorhexidina",
+                "Fenol y derivados"
+            ],
+            correct: 3,
+            explanation: "Los compuestos fenólicos (bifenólicos) actúan desnaturalizando proteínas y alterando membranas celulares. Son bactericidas y fungicidas."
+        },
+        {
+            id: 77,
+            category: "asepsia",
+            question: "La acción que consiste en suprimir los microorganismos patógenos existentes en la habitación, ropa, manos, piel, etc. se denomina:",
+            options: [
+                "Desinfección",
+                "Desinsectación",
+                "Asepsia",
+                "Esterilización"
+            ],
+            correct: 0,
+            explanation: "La desinfección destruye microorganismos patógenos en objetos inanimados. La antisepsia es sobre tejidos vivos y la esterilización destruye toda forma de vida incluidas esporas."
+        },
+        {
+            id: 78,
+            category: "asepsia",
+            question: "El glutaraldehído 2% es un bactericida muy potente capaz de destruir también:",
+            options: [
+                "Solo bacterias Gram positivas",
+                "Hongos y virus pero no esporas",
+                "Esporas, hongos y virus",
+                "Solo virus"
+            ],
+            correct: 2,
+            explanation: "El glutaraldehído al 2% es un esterilizante de alto nivel que destruye bacterias, tuberculosis, virus (incluido VIH, HBV), hongos y esporas bacterianas."
+        },
+        {
+            id: 79,
+            category: "asepsia",
+            question: "Es material fungible:",
+            options: [
+                "Bisturí",
+                "Cama",
+                "Tijeras",
+                "Material de vidrio desechable"
+            ],
+            correct: 3,
+            explanation: "Material fungible es el de uso único o consumible (jeringas, gasas, agujas). El inventariable se reutiliza (camas, instrumental quirúrgico)."
+        },
+        {
+            id: 80,
+            category: "asepsia",
+            question: "En la clasificación del material según su peligrosidad infectiva se clasifica en:",
+            options: [
+                "Material contaminado y material sucio",
+                "Material limpio, material sucio y material estéril",
+                "Material estéril y material contaminado",
+                "Material infectado y material no infectado"
+            ],
+            correct: 1,
+            explanation: "El material se clasifica en: limpio (no ha entrado en contacto con paciente), sucio (ha contactado con paciente pero sin sangre/fluidos) y contaminado (con sangre o fluidos potencialmente infecciosos)."
+        },
+        {
+            id: 81,
+            category: "asepsia",
+            question: "El material estéril se define como:",
+            options: [
+                "Material que está libre de microorganismos patógenos",
+                "Material que está libre de todo tipo de microorganismos",
+                "Material que ha sido desinfectado",
+                "Material que ha sido limpiado"
+            ],
+            correct: 1,
+            explanation: "Esterilidad es la ausencia de toda forma de vida microbiana incluyendo esporas. La desinfección no destruye esporas."
+        },
+        {
+            id: 82,
+            category: "asepsia",
+            question: "¿Cuál es el método de esterilización más utilizado en hospitales?",
+            options: [
+                "Esterilización por calor seco",
+                "Esterilización por vapor (autoclave)",
+                "Esterilización por óxido de etileno",
+                "Esterilización por radiación"
+            ],
+            correct: 1,
+            explanation: "El autoclave (vapor saturado a 121-134°C) es el método más eficaz, rápido y económico para la mayoría de materiales termoestables."
+        },
+        {
+            id: 83,
+            category: "asepsia",
+            question: "¿Qué temperatura y tiempo se usa en autoclave para esterilización de referencia?",
+            options: [
+                "100°C durante 30 minutos",
+                "121°C durante 15-20 minutos",
+                "134°C durante 3 minutos",
+                "Todas son correctas según ciclo"
+            ],
+            correct: 3,
+            explanation: "Ciclo de referencia: 121°C 15-20 minutos. Ciclo rápido: 134°C 3-5 minutos. El tiempo empieza a contar cuando se alcanza la temperatura en toda la carga."
+        },
+        {
+            id: 84,
+            category: "asepsia",
+            question: "El lavado de manos quirúrgico debe durar:",
+            options: [
+                "15-30 segundos",
+                "1-2 minutos",
+                "3-5 minutos",
+                "10 minutos"
+            ],
+            correct: 2,
+            explanation: "El lavado quirúrgico de manos dura 3-5 minutos (frote con cepillo de uñas, palmas, dorso, espacios interdigitales, muñeca) según protocolo WHO."
+        },
+        {
+            id: 85,
+            category: "asepsia",
+            question: "¿Qué es un indicador biológico de esterilización?",
+            options: [
+                "Un termómetro",
+                "Esporas de Bacillus stearothermophilus",
+                "Papel que cambia de color",
+                "Un manómetro"
+            ],
+            correct: 1,
+            explanation: "Los indicadores biológicos contienen esporas de Bacillus stearothermophilus (vapor) o B. subtilis (óxido de etileno) para verificar la eficacia del proceso."
+        },
+        {
+            id: 86,
+            category: "asepsia",
+            question: "¿Cuál es el principal reservorio de infecciones nosocomiales?",
+            options: [
+                "El aire del hospital",
+                "Las manos del personal sanitario",
+                "Los equipos médicos",
+                "Los pacientes"
+            ],
+            correct: 1,
+            explanation: "Las manos del personal sanitario son el principal vehículo de transmisión de infecciones nosocomiales. La higiene de manos es la medida más eficaz de prevención."
+        },
+        {
+            id: 87,
+            category: "asepsia",
+            question: "La técnica de higiene de manos con solución hidroalcohólica debe durar:",
+            options: [
+                "10-15 segundos",
+                "20-30 segundos",
+                "1 minuto",
+                "2 minutos"
+            ],
+            correct: 1,
+            explanation: "El frotado con solución hidroalcohólica (SHA) debe durar 20-30 segundos hasta que se evapore completamente, cubriendo todas las superficies de las manos."
+        },
+        {
+            id: 88,
+            category: "asepsia",
+            question: "¿Qué es la sepsis?",
+            options: [
+                "Presencia de gérmenes en sangre",
+                "Respuesta inflamatoria sistémica a infección",
+                "Esterilización incompleta",
+                "Limpieza de heridas"
+            ],
+            correct: 1,
+            explanation: "La sepsis es la disfunción orgánica potencialmente mortal causada por una respuesta desregulada del huésped a la infección."
+        },
+        {
+            id: 89,
+            category: "asepsia",
+            question: "El material contaminado se debe transportar:",
+            options: [
+                "En bolsas de plástico transparentes",
+                "En bolsas de plástico rojas o amarillas según clasificación",
+                "En bolsas de papel",
+                "Sin bolsa, directamente en el carro"
+            ],
+            correct: 1,
+            explanation: "Residuos sanitarios: bolsa amarilla (contaminados), roja (citotóxicos), azul (cartón), blanca (plástico reciclable), negro (basura doméstica)."
+        },
+        {
+            id: 90,
+            category: "asepsia",
+            question: "¿Qué significa precauciones estándar?",
+            options: [
+                "Usar guantes solo en quirófano",
+                "Considerar que todo paciente es potencialmente infeccioso",
+                "Aislar a todos los pacientes",
+                "Usar bata solo en UCI"
+            ],
+            correct: 1,
+            explanation: "Las precauciones estándar (universales) asumen que toda sangre, fluido corporal, piel no intacta y mucosas pueden contener agentes infecciosos transmisibles."
+        },
+        {
+            id: 91,
+            category: "asepsia",
+            question: "¿Cuándo se deben usar guantes?",
+            options: [
+                "Solo en quirófano",
+                "Cuando se puede contactar con sangre o fluidos corporales",
+                "Solo con pacientes con diagnóstico de infección",
+                "Nunca, solo lavado de manos"
+            ],
+            correct: 1,
+            explanation: "Guantes cuando hay riesgo de contacto con sangre, fluidos corporales, mucosas, piel no intacta o material contaminado. No sustituyen el lavado de manos."
+        },
+        {
+            id: 92,
+            category: "asepsia",
+            question: "El óxido de etileno se usa para esterilizar:",
+            options: [
+                "Material metálico",
+                "Material termosensible (plásticos, endoscopios)",
+                "Líquidos",
+                "Gasas y apósitos"
+            ],
+            correct: 1,
+            explanation: "El óxido de etileno es un gas que esteriliza a baja temperatura (30-60°C) y se usa para material termosensible que no tolera el calor húmedo."
+        },
+        {
+            id: 93,
+            category: "asepsia",
+            question: "¿Qué es el área limpia en un quirófano?",
+            options: [
+                "Donde se lavan los instrumentos",
+                "Zona de mesa de instrumentos y campo estéril",
+                "Pasillos de acceso",
+                "Vestuarios"
+            ],
+            correct: 1,
+            explanation: "El quirófano se divide en: zona estéril (mesa de instrumentos), zona limpia (circulante), zona sucia (transición) y zona de residuos."
+        },
+        {
+            id: 94,
+            category: "asepsia",
+            question: "¿Qué solución se usa para antisepsia de piel antes de punción venosa?",
+            options: [
+                "Agua destilada",
+                "Alcohol al 70% o clorhexidina al 2%",
+                "Agua oxigenada",
+                "Yodo povidona al 10% solo"
+            ],
+            correct: 1,
+            explanation: "Para punción venosa se usa alcohol isopropílico al 70% o clorhexidina al 2% en alcohol. La yodopovidona se usa para cirugía y preparación de campo."
+        },
+        {
+            id: 95,
+            category: "asepsia",
+            question: "¿Cuál es la duración máxima recomendada para un catéter venoso periférico?",
+            options: [
+                "24 horas",
+                "72-96 horas",
+                "1 semana",
+                "1 mes"
+            ],
+            correct: 1,
+            explanation: "Los catéteres venosos periféricos se deben cambiar cada 72-96 horas o antes si hay signos de flebitis, infección o fallo de la vía."
+        },
+
+        // SONDAS Y DRENAJES (15 preguntas)
+        {
+            id: 96,
+            category: "procedimientos",
+            question: "¿Qué es una sonda de Foley?",
+            options: [
+                "Sonda nasogástrica",
+                "Sonda vesical con balón de retención",
+                "Sonda torácica",
+                "Sonda de drenaje quirúrgico"
+            ],
+            correct: 1,
+            explanation: "La sonda de Foley es un catéter vesical que tiene un balón en la punta que se infla con agua estéril para mantenerla en la vejiga."
+        },
+        {
+            id: 97,
+            category: "procedimientos",
+            question: "El volumen normal de orina en 24 horas en un adulto es:",
+            options: [
+                "500-800 ml",
+                "1000-1500 ml",
+                "1500-2000 ml",
+                "2500-3000 ml"
+            ],
+            correct: 2,
+            explanation: "La diuresis normal es 0.5-1 ml/kg/hora, lo que supone unos 1500-2000 ml/24h en adulto. Menos de 400 ml es oliguria y menos de 100 ml anuria."
+        },
+        {
+            id: 98,
+            category: "procedimientos",
+            question: "¿Qué color de orina indica concentración normal?",
+            options: [
+                "Transparente como agua",
+                "Amarillo paja o ámbar claro",
+                "Color coca-cola",
+                "Rojo intenso"
+            ],
+            correct: 1,
+            explanation: "Orina amarillo paja o ámbar claro indica hidratación adecuada. Oscura indica concentración (deshidratación), roja sangre (hematuria), coca-cola hemólisis o ictericia."
+        },
+        {
+            id: 99,
+            category: "procedimientos",
+            question: "¿Cuál es el diámetro de la sonda vesical estándar para adulto mujer?",
+            options: [
+                "Ch 8-10",
+                "Ch 14-16",
+                "Ch 18-20",
+                "Ch 22-24"
+            ],
+            correct: 1,
+            explanation: "Para mujer adulta se usa sonda Ch 14-16. Para hombre Ch 16-18 (uretra más larga). Ch 8-10 es para pediatría y Ch 20-24 para hematuria o cirugía."
+        },
+        {
+            id: 100,
+            category: "procedimientos",
+            question: "¿Cuánto se infla el balón de una sonda de Foley estándar?",
+            options: [
+                "3-5 ml",
+                "5-10 ml (generalmente 10 ml)",
+                "15-20 ml",
+                "30 ml"
+            ],
+            correct: 1,
+            explanation: "El balón de sonda de Foley se infla generalmente con 10 ml de agua estéril (puede ser 5-30 ml según tipo de sonda)."
+        },
+        {
+            id: 101,
+            category: "procedimientos",
+            question: "¿Qué es una sonda nasogástrica (SNG)?",
+            options: [
+                "Sonda que va de nariz a estómago",
+                "Sonda que va de nariz a vejiga",
+                "Sonda que va de boca a pulmón",
+                "Sonda que va de oído a garganta"
+            ],
+            correct: 0,
+            explanation: "La sonda nasogástrica se introduce por nariz, pasa por faringe y esófago hasta el estómago para descompresión, alimentación o lavado gástrico."
+        },
+        {
+            id: 102,
+            category: "procedimientos",
+            question: "¿Para qué se usa principalmente una sonda torácica (tórax)?",
+            options: [
+                "Alimentación del paciente",
+                "Drenaje de aire o líquido del espacio pleural",
+                "Medición de presión arterial",
+                "Administración de oxígeno"
+            ],
+            correct: 1,
+            explanation: "El tubo torácico (drenaje pleural) evacúa aire (neumotórax), sangre (hemotórax), líquido (derrame pleural) o pus (empiema) de la cavidad pleural."
+        },
+        {
+            id: 103,
+            category: "procedimientos",
+            question: "¿Qué es un drenaje de Jackson-Pratt?",
+            options: [
+                "Drenaje a presión positiva",
+                "Drenaje a presión negativa (succión suave)",
+                "Drenaje por gravedad",
+                "Drenaje pasivo"
+            ],
+            correct: 1,
+            explanation: "El drenaje Jackson-Pratt es un sistema de drenaje cerrado con presión negativa (balón comprimible) que succiona líquido de la herida quirúrgica."
+        },
+        {
+            id: 104,
+            category: "procedimientos",
+            question: "¿Cuál es la presión negativa recomendada para drenaje torácico?",
+            options: [
+                "-5 cmH2O",
+                "-10 a -20 cmH2O",
+                "-50 cmH2O",
+                "-100 cmH2O"
+            ],
+            correct: 1,
+            explanation: "La succión para drenaje torácico suele ser de -10 a -20 cmH2O (o hasta -40 en algunos casos). Presiones excesivas pueden dañar tejidos."
+        },
+        {
+            id: 105,
+            category: "procedimientos",
+            question: "¿Qué es la diuresis horaria?",
+            options: [
+                "Cantidad de orina producida en 1 hora",
+                "Cantidad de orina en 24 horas",
+                "Presión de la orina",
+                "Color de la orina"
+            ],
+            correct: 0,
+            explanation: "La diuresis horaria se mide en ml/hora. Normal es >0.5 ml/kg/h. Es importante monitorizarla en pacientes críticos y postoperatorios."
+        },
+        {
+            id: 106,
+            category: "procedimientos",
+            question: "¿Qué complicación puede producir la sondaje vesical prolongado?",
+            options: [
+                "Infección urinaria asociada a catéter (ITU)",
+                "Hipertensión arterial",
+                "Diabetes mellitus",
+                "Fractura de cadera"
+            ],
+            correct: 0,
+            explanation: "El sondaje vesical prolongado es el principal factor de riesgo para infección urinaria nosocomial (5-10% por día de sondaje)."
+        },
+        {
+            id: 107,
+            category: "procedimientos",
+            question: "¿Qué es una colostomía?",
+            options: [
+                "Apertura quirúrgica de la tráquea",
+                "Desviación del colon hacia la pared abdominal",
+                "Sonda en la vejiga",
+                "Drenaje de la vesícula biliar"
+            ],
+            correct: 1,
+            explanation: "La colostomía es una desviación del colon (intestino grueso) hacia la pared abdominal para evacuación de heces. La traqueostomía es de la tráquea."
+        },
+        {
+            id: 108,
+            category: "procedimientos",
+            question: "¿Cuál es el cuidado prioritario de una ostomía?",
+            options: [
+                "Cambiar la bolsa cada 24 horas fijo",
+                "Proteger la piel periestomal y mantener adherencia de la bolsa",
+                "Lavar con agua y jabón cada 2 horas",
+                "Aplicar alcohol en la piel"
+            ],
+            correct: 1,
+            explanation: "El cuidado principal es proteger la piel periestomal (usar pasta protectora, anillos) y lograr buena adherencia de la bolsa para evitar fugas."
+        },
+        {
+            id: 109,
+            category: "procedimientos",
+            question: "¿Qué es una gastrostomía endoscópica percutánea (PEG)?",
+            options: [
+                "Sonda nasogástrica",
+                "Acceso directo al estómago a través de la pared abdominal",
+                "Sonda en el intestino delgado",
+                "Drenaje biliar"
+            ],
+            correct: 1,
+            explanation: "La PEG es una sonda colocada endoscópicamente que va desde la pared abdominal directamente al estómago para alimentación prolongada."
+        },
+        {
+            id: 110,
+            category: "procedimientos",
+            question: "¿Qué es el síndrome de abstinencia alcohólica?",
+            options: [
+                "Deseo de beber alcohol",
+                "Conjunto de síntomas tras dejar el consumo crónico de alcohol",
+                "Intoxicación aguda por alcohol",
+                "Alergia al alcohol"
+            ],
+            correct: 1,
+            explanation: "El síndrome de abstinencia aparece 6-48h tras cese del consumo crónico e incluye temblor, agitación, alucinaciones, convulsiones y delirium tremens."
+        },
+
+        // LEGISLACIÓN Y ORGANIZACIÓN (15 preguntas)
+        {
+            id: 111,
+            category: "enfermeria",
+            question: "¿Qué es la historia clínica?",
+            options: [
+                "Un libro de registro de visitas",
+                "Documento con información sanitaria del paciente",
+                "El horario de medicación",
+                "Un seguro de salud"
+            ],
+            correct: 1,
+            explanation: "Es el documento donde se registra toda la información sanitaria relevante del paciente. Es propiedad del centro sanitario pero el paciente tiene derecho de acceso."
+        },
+        {
+            id: 112,
+            category: "enfermeria",
+            question: "Según la Ley General de Sanidad, el personal estatutario fijo se selecciona mediante:",
+            options: [
+                "Libre designación",
+                "Concurso-oposición",
+                "Contrato temporal",
+                "Bolsas de empleo únicamente"
+            ],
+            correct: 1,
+            explanation: "El sistema de selección del personal estatutario fijo de las instituciones sanitarias del Sistema Nacional de Salud es el concurso-oposición."
+        },
+        {
+            id: 113,
+            category: "enfermeria",
+            question: "¿Qué es el consentimiento informado?",
+            options: [
+                "Una autorización verbal",
+                "Documento donde el paciente acepta tras recibir información",
+                "La firma del médico",
+                "Un seguro médico"
+            ],
+            correct: 1,
+            explanation: "Es el documento donde el paciente, tras recibir información adecuada sobre riesgos y alternativas, acepta o rechaza un tratamiento de forma libre y voluntaria."
+        },
+        {
+            id: 114,
+            category: "enfermeria",
+            question: "El derecho a la intimidad del paciente incluye:",
+            options: [
+                "Solo el secreto médico",
+                "Protección de datos personales y situación de salud",
+                "Solo la confidencialidad de la historia clínica",
+                "Ninguna de las anteriores"
+            ],
+            correct: 1,
+            explanation: "El derecho a la intimidad comprende la protección de datos personales, situación de salud, historia clínica y respeto a su espacio personal."
+        },
+        {
+            id: 115,
+            category: "enfermeria",
+            question: "¿Cuál es el órgano colegial de los TCAE?",
+            options: [
+                "Colegio de Médicos",
+                "Colegio de Enfermería",
+                "No tienen colegio propio en todas las comunidades",
+                "Colegio de Farmacéuticos"
+            ],
+            correct: 2,
+            explanation: "Los TCAE no tienen colegio profesional propio en la mayoría de comunidades autónomas. En algunas están adscritos al Colegio de Enfermería."
+        },
+        {
+            id: 116,
+            category: "enfermeria",
+            question: "¿Qué es un protocolo de enfermería?",
+            options: [
+                "Una ley sanitaria",
+                "Conjunto de normas para realizar un cuidado específico",
+                "El horario de trabajo",
+                "Un tipo de medicamento"
+            ],
+            correct: 1,
+            explanation: "Los protocolos son guías que establecen el procedimiento a seguir para realizar cuidados de enfermería de forma estandarizada y basada en evidencia."
+        },
+        {
+            id: 117,
+            category: "enfermeria",
+            question: "¿Qué significa siglas TCAE?",
+            options: [
+                "Técnico en Cuidados Auxiliares de Enfermería",
+                "Técnico en Cuidados de Ancianos y Enfermos",
+                "Técnico en Ciencias Auxiliares de Enfermería",
+                "Técnico en Cirugía Auxiliar y Enfermería"
+            ],
+            correct: 0,
+            explanation: "TCAE: Técnico en Cuidados Auxiliares de Enfermería. Anteriormente se llamaba ATS (Ayudante Técnico Sanitario) o Celador."
+        },
+        {
+            id: 118,
+            category: "enfermeria",
+            question: "¿Cuál es la función principal del TCAE?",
+            options: [
+                "Diagnosticar enfermedades",
+                "Colaborar en los cuidados de enfermería bajo supervisión",
+                "Prescribir medicamentos",
+                "Realizar cirugía menor"
+            ],
+            correct: 1,
+            explanation: "El TCAE colabora en los cuidados de enfermería (higiene, confort, movilización, toma de constantes) bajo la supervisión de enfermería."
+        },
+        {
+            id: 119,
+            category: "enfermeria",
+            question: "¿Qué es la atención primaria de salud?",
+            options: [
+                "Atención hospitalaria especializada",
+                "Primer nivel de contacto del individuo con el sistema sanitario",
+                "Urgencias hospitalarias",
+                "Atención domiciliaria privada"
+            ],
+            correct: 1,
+            explanation: "La Atención Primaria es el primer nivel de atención médica, el filtro de entrada al sistema, que resuelve el 80-90% de los problemas de salud."
+        },
+        {
+            id: 120,
+            category: "enfermeria",
+            question: "El Sistema Nacional de Salud (SNS) se define como:",
+            options: [
+                "Conjunto de hospitales privados",
+                "Estructura de prestación de servicios sanitarios públicos",
+                "Seguro médico obligatorio",
+                "Solo atención hospitalaria"
+            ],
+            correct: 1,
+            explanation: "El SNS es la estructura de organización y prestación de servicios sanitarios públicos que garantiza el derecho a la protección de la salud."
+        },
+        {
+            id: 121,
+            category: "enfermeria",
+            question: "¿Qué es la promoción de la salud?",
+            options: [
+                "Tratamiento de enfermedades",
+                "Conjunto de medidas para mejorar la salud y prevenir enfermedades",
+                "Publicidad de hospitales",
+                "Venta de medicamentos"
+            ],
+            correct: 1,
+            explanation: "La promoción de la salud es el proceso que permite a las personas aumentar el control sobre su salud para mejorarla (Ottawa, 1986)."
+        },
+        {
+            id: 122,
+            category: "enfermeria",
+            question: "¿Cuál es el objetivo de la prevención secundaria?",
+            options: [
+                "Evitar la aparición de enfermedades",
+                "Detectar precozmente enfermedades para curarlas o limitarlas",
+                "Rehabilitar a enfermos crónicos",
+                "Cuidados paliativos"
+            ],
+            correct: 1,
+            explanation: "Prevención primaria: evitar enfermedad. Secundaria: detección precoz (cribados). Terciaria: rehabilitación y limitación de secuelas."
+        },
+        {
+            id: 123,
+            category: "enfermeria",
+            question: "¿Qué es la documentación de enfermería?",
+            options: [
+                "Solo la hoja de temperaturas",
+                "Registro sistemático de los cuidados y valoraciones realizadas",
+                "La facturación del paciente",
+                "El horario del personal"
+            ],
+            correct: 1,
+            explanation: "La documentación incluye: plan de cuidados, valoraciones, registros de constantes, administración de medicamentos, notas de enfermería, etc."
+        },
+        {
+            id: 124,
+            category: "enfermeria",
+            question: "El triaje en urgencias clasifica a los pacientes según:",
+            options: [
+                "Orden de llegada",
+                "Gravedad y necesidad de atención inmediata",
+                "Edad del paciente",
+                "Seguro médico que tengan"
+            ],
+            correct: 1,
+            explanation: "El triaje clasifica por prioridad clínica: emergencia (rojo), muy urgente (naranja), urgente (amarillo), menos urgente (verde), no urgente (azul)."
+        },
+        {
+            id: 125,
+            category: "enfermeria",
+            question: "¿Qué es la ergonomía en enfermería?",
+            options: [
+                "Estudio de la eficiencia del trabajo para prevenir lesiones",
+                "Tipo de medicamento",
+                "Técnica de vendaje",
+                "Procedimiento quirúrgico"
+            ],
+            correct: 0,
+            explanation: "La ergonomía aplica principios biomecánicos para adaptar el trabajo a la persona, previniendo lesiones musculoesqueléticas en el personal sanitario."
+        }
+    ];
+
+    // Estado de la aplicación
+    let currentTest = [];
+    let currentQuestion = 0;
+    let score = 0;
+    let mistakes = [];
+    let timer = 0;
+    let timerInterval;
+    let selectedOption = null;
+    let answered = false;
+
+    // LocalStorage
+    function saveStats(testData) {
+        let stats = JSON.parse(localStorage.getItem('enfermeria_stats') || '[]');
+        stats.push(testData);
+        localStorage.setItem('enfermeria_stats', JSON.stringify(stats));
+        
+        let errors = JSON.parse(localStorage.getItem('enfermeria_errors') || '[]');
+        testData.mistakes.forEach(m => {
+            if (!errors.find(e => e.id === m.id)) {
+                errors.push(m);
+            }
+        });
+        localStorage.setItem('enfermeria_errors', JSON.stringify(errors));
+        updateErrorCount();
+    }
+
+    function updateErrorCount() {
+        let errors = JSON.parse(localStorage.getItem('enfermeria_errors') || '[]');
+        document.getElementById('errorCount').textContent = `Practica con tus fallos (${errors.length})`;
+    }
+
+    // Navegación
+    function showMenu() {
+        hideAll();
+        document.getElementById('mainMenu').classList.remove('hidden');
+        document.getElementById('mainHeader').classList.remove('hidden');
+        updateErrorCount();
+    }
+
+    function showCategories() {
+        hideAll();
+        document.getElementById('categoryMenu').classList.remove('hidden');
+        document.getElementById('mainHeader').classList.remove('hidden');
+    }
+
+    function hideAll() {
+        ['mainMenu', 'categoryMenu', 'testArea', 'resultsArea', 'statsArea', 'mainHeader'].forEach(id => {
+            document.getElementById(id).classList.add('hidden');
+        });
+    }
+
+    // Iniciar test
+    function startTest(type) {
+        hideAll();
+        document.getElementById('testArea').classList.remove('hidden');
+        
+        // Preparar preguntas
+        if (type === 'all') {
+            currentTest = shuffleArray([...questionDB]).slice(0, 50);
+        } else if (type === 'errors') {
+            let errors = JSON.parse(localStorage.getItem('enfermeria_errors') || '[]');
+            currentTest = shuffleArray(errors);
+            if (currentTest.length === 0) {
+                alert('No tienes errores guardados aún');
+                showMenu();
+                return;
+            }
+        } else {
+            currentTest = questionDB.filter(q => q.category === type);
+            currentTest = shuffleArray(currentTest);
+        }
+        
+        currentQuestion = 0;
+        score = 0;
+        mistakes = [];
+        timer = 0;
+        startTimer();
+        loadQuestion();
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timer++;
+            const mins = Math.floor(timer / 60).toString().padStart(2, '0');
+            const secs = (timer % 60).toString().padStart(2, '0');
+            document.getElementById('timer').textContent = `⏱️ ${mins}:${secs}`;
+        }, 1000);
+    }
+
+    function loadQuestion() {
+        answered = false;
+        selectedOption = null;
+        const q = currentTest[currentQuestion];
+        
+        // Actualizar progreso
+        const progress = ((currentQuestion + 1) / currentTest.length) * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+        document.getElementById('questionNumber').textContent = `Pregunta ${currentQuestion + 1}/${currentTest.length}`;
+        
+        // Categoría
+        const categories = {
+            'anatomia': 'Anatomía y Fisiología',
+            'enfermeria': 'Enfermería Básica',
+            'farmacologia': 'Farmacología',
+            'procedimientos': 'Sondas y Drenajes',
+            'asepsia': 'Asepsia y Esterilización',
+            'emergencias': 'Emergencias'
+        };
+        document.getElementById('categoryBadge').textContent = categories[q.category] || q.category;
+        
+        // Pregunta
+        document.getElementById('questionText').textContent = q.question;
+        
+        // Opciones
+        const optionsContainer = document.getElementById('optionsContainer');
+        optionsContainer.innerHTML = '';
+        
+        q.options.forEach((opt, idx) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerHTML = `
+                <div class="option-letter">${String.fromCharCode(65 + idx)}</div>
+                <div>${opt}</div>
+            `;
+            div.onclick = () => selectOption(idx);
+            optionsContainer.appendChild(div);
+        });
+        
+        // Resetear explicación y botón
+        document.getElementById('explanation').classList.remove('show');
+        document.getElementById('nextBtn').disabled = true;
+        document.getElementById('nextBtn').textContent = currentQuestion === currentTest.length - 1 ? 'Ver resultados' : 'Siguiente pregunta →';
+    }
+
+    function selectOption(index) {
+        if (answered) return;
+        
+        selectedOption = index;
+        const options = document.querySelectorAll('.option');
+        options.forEach((opt, idx) => {
+            opt.classList.remove('selected');
+            if (idx === index) opt.classList.add('selected');
+        });
+        
+        document.getElementById('nextBtn').disabled = false;
+        checkAnswer();
+    }
+
+    function checkAnswer() {
+        answered = true;
+        const q = currentTest[currentQuestion];
+        const options = document.querySelectorAll('.option');
+        
+        options.forEach(opt => opt.classList.add('disabled'));
+        
+        if (selectedOption === q.correct) {
+            score++;
+            options[selectedOption].classList.add('correct');
+            createConfetti();
+        } else {
+            options[selectedOption].classList.add('incorrect');
+            options[q.correct].classList.add('correct');
+            mistakes.push(q);
+        }
+        
+        // Mostrar explicación
+        document.getElementById('explanationText').textContent = q.explanation;
+        document.getElementById('explanation').classList.add('show');
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < currentTest.length) {
+            loadQuestion();
+        } else {
+            finishTest();
+        }
+    }
+
+    function finishTest() {
+        clearInterval(timerInterval);
+        hideAll();
+        document.getElementById('resultsArea').classList.remove('hidden');
+        document.getElementById('mainHeader').classList.remove('hidden');
+        
+        // Calcular porcentaje
+        const percentage = Math.round((score / currentTest.length) * 100);
+        
+        // Animar círculo
+        setTimeout(() => {
+            const circle = document.getElementById('scoreCircle');
+            const circumference = 565.48;
+            const offset = circumference - (percentage / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+        }, 100);
+        
+        document.getElementById('scoreText').textContent = percentage + '%';
+        document.getElementById('correctCount').textContent = score;
+        document.getElementById('incorrectCount').textContent = currentTest.length - score;
+        
+        const mins = Math.floor(timer / 60).toString().padStart(2, '0');
+        const secs = (timer % 60).toString().padStart(2, '0');
+        document.getElementById('timeTotal').textContent = `${mins}:${secs}`;
+        
+        // Mostrar errores
+        const mistakesList = document.getElementById('mistakesList');
+        if (mistakes.length > 0) {
+            document.getElementById('retryBtn').style.display = 'block';
+            mistakesList.innerHTML = mistakes.map(m => `
+                <div class="mistake-item">
+                    <h4>${m.question}</h4>
+                    <p><strong>Tu respuesta:</strong> ${m.options[m.correct === 0 ? 1 : 0]}</p>
+                    <p><strong>Correcta:</strong> ${m.options[m.correct]}</p>
+                    <p style="margin-top: 10px; color: #666;">${m.explanation}</p>
+                </div>
+            `).join('');
+        } else {
+            document.getElementById('retryBtn').style.display = 'none';
+            mistakesList.innerHTML = '<p style="text-align: center; color: var(--success); font-size: 1.2rem;">¡Perfecto! No has cometido errores 🎉</p>';
+        }
+        
+        // Guardar estadísticas
+        saveStats({
+            date: new Date().toISOString(),
+            score: percentage,
+            correct: score,
+            total: currentTest.length,
+            time: timer,
+            mistakes: mistakes
+        });
+    }
+
+    function retryErrors() {
+        currentTest = [...mistakes];
+        currentQuestion = 0;
+        score = 0;
+        mistakes = [];
+        timer = 0;
+        startTimer();
+        hideAll();
+        document.getElementById('testArea').classList.remove('hidden');
+        loadQuestion();
+    }
+
+    function showStats() {
+        hideAll();
+        document.getElementById('statsArea').classList.remove('hidden');
+        document.getElementById('mainHeader').classList.remove('hidden');
+        
+        const stats = JSON.parse(localStorage.getItem('enfermeria_stats') || '[]');
+        const container = document.getElementById('statsContent');
+        
+        if (stats.length === 0) {
+            container.innerHTML = '<p style="text-align: center; color: var(--text-light); padding: 40px;">Aún no has realizado ningún test. ¡Empieza a practicar!</p>';
+            return;
+        }
+        
+        // Calcular estadísticas
+        const totalTests = stats.length;
+        const avgScore = Math.round(stats.reduce((a, b) => a + b.score, 0) / totalTests);
+        const bestScore = Math.max(...stats.map(s => s.score));
+        const totalTime = stats.reduce((a, b) => a + b.time, 0);
+        const totalMins = Math.floor(totalTime / 60);
+        
+        container.innerHTML = `
+            <div class="stats-grid" style="margin-bottom: 30px;">
+                <div class="stat-box">
+                    <h4>Tests realizados</h4>
+                    <div class="number">${totalTests}</div>
+                </div>
+                <div class="stat-box">
+                    <h4>Media</h4>
+                    <div class="number">${avgScore}%</div>
+                </div>
+                <div class="stat-box">
+                    <h4>Mejor puntuación</h4>
+                    <div class="number" style="color: var(--success);">${bestScore}%</div>
+                </div>
+            </div>
+            
+            <h3 style="margin-bottom: 20px; color: var(--secondary);">Historial reciente:</h3>
+            <div style="max-height: 400px; overflow-y: auto;">
+                ${stats.slice().reverse().map((s, i) => {
+                    const date = new Date(s.date);
+                    const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    const mins = Math.floor(s.time / 60).toString().padStart(2, '0');
+                    const secs = (s.time % 60).toString().padStart(2, '0');
+                    return `
+                        <div style="background: #f8fafc; padding: 15px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid ${s.score >= 70 ? 'var(--success)' : s.score >= 50 ? '#f59e0b' : 'var(--error)'};">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-weight: 600; color: var(--text);">Test #${totalTests - i}</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-light);">${dateStr}</div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 1.5rem; font-weight: bold; color: ${s.score >= 70 ? 'var(--success)' : s.score >= 50 ? '#f59e0b' : 'var(--error)'};">${s.score}%</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-light);">${mins}:${secs}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+            
+            <button class="btn btn-secondary" onclick="if(confirm('¿Borrar todo el historial?')) { localStorage.removeItem('enfermeria_stats'); localStorage.removeItem('enfermeria_errors'); showStats(); }" style="margin-top: 20px; width: 100%;">
+                🗑️ Borrar historial
+            </button>
+        `;
+    }
+
+    function createConfetti() {
+        for (let i = 0; i < 30; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.background = ['#ff0', '#f0f', '#0ff', '#0f0', '#00f'][Math.floor(Math.random() * 5)];
+            confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            document.body.appendChild(confetti);
+            setTimeout(() => confetti.remove(), 4000);
+        }
+    }
+
+    // Inicializar
+    updateErrorCount();
+</script>
+
+</body>
+</html>
